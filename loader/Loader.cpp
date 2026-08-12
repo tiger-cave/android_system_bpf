@@ -1008,7 +1008,9 @@ void initLogging() {
 void createBpfFsSubDirectories() {
     for (const auto& location : android::bpf::locations) {
         if (android::bpf::createSysFsBpfSubDir(location.prefix)) {
-            exit(120);
+            ALOGE("Unable to create BPF directory for prefix %s; continuing without BPF",
+                  location.prefix);
+            return;
         }
     }
 }
@@ -1021,9 +1023,8 @@ void legacyBpfLoader() {
             ALOGE("If this triggers reliably, you're probably missing kernel options or patches.");
             ALOGE("If this triggers randomly, you might be hitting some memory allocation "
                   "problems or startup script race.");
-            ALOGE("--- DO NOT EXPECT SYSTEM TO BOOT SUCCESSFULLY ---");
-            sleep(20);
-            exit(121);
+            ALOGE("Continuing without legacy BPF programs");
+            return;
         }
     }
 }
